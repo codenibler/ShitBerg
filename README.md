@@ -2,7 +2,7 @@
 
 https://github.com/user-attachments/assets/b2620abc-3a73-4c39-89e7-e2c8c3201891
 
-A Bloomberg line panel for exploiting inefficiencies in shitcoins, as to the name ShitBerg. Has useful indicators like Aggression (Market Buys / Market Sells), and more, along with customizable macros you can modify in the source code.
+A Bloomberg terminal, for shitcoins. Has useful indicators like Aggression (Market Buys / Market Sells), and more, along with customizable macros you can modify in the source code.
 
 Uses Binance data, as being the most liquid market price discovery is more efficient there. By no means the fastest data feed, but has been a fun experiment, and actually pretty helpful for scanning currencies by indicators.
 
