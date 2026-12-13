@@ -1,0 +1,210 @@
+/* ShitBerg: angelbarrio.com's blotter language (Geist Mono, hairline rules,
+   one pale-blue signal for live data) pushed darker and denser, toward a terminal.
+   One screen, no scrolling: panels fill the viewport and show as many rows as fit. */
+
+:root{
+  --ink:#06080B;
+  --panel:#0A0D11;
+  --head:#0F141A;
+  --rule:#212A34;
+  --rule-soft:#131920;
+  --text:#F0F4F8;
+  --quiet:#C3CEDA;
+  --dim:#93A0AE;
+  --dimmer:#5E6A77;
+  --signal:#5CC6FF;
+  --amber:#FFB43F;
+  --up:#2FE29B;
+  --down:#FF5C79;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--ink);color:var(--text);
+  font-family:var(--mono);font-weight:400;font-size:11px;line-height:16px;letter-spacing:-.035em;
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+}
+::selection{background:#1E3A6B;color:#EAF1FA}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid var(--signal);outline-offset:1px}
+.spacer{flex:1}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-rows:24px minmax(0,1fr) 18px;height:100vh}
+
+.topbar{
+  display:flex;align-items:center;gap:18px;padding:0 10px;
+  border-bottom:1px solid var(--rule);background:var(--panel);white-space:nowrap;
+}
+.brand{font-weight:600;letter-spacing:-.05em;font-size:12px}
+.brand b{color:var(--amber);font-weight:600}
+.brand .cursor{color:var(--signal);animation:blink 1.6s steps(1,end) infinite;margin-left:1px}
+@keyframes blink{0%{opacity:1}50%{opacity:.35}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.brand .cursor{animation:none}}
+.fkeys{display:flex;gap:14px;color:var(--dimmer);font-size:10px}
+.fkeys span b{color:var(--amber);font-weight:500;margin-right:4px}
+.ctl{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--dimmer)}
+.clock{color:var(--quiet);font-variant-numeric:tabular-nums}
+.live{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--dim)}
+.live i{width:5px;height:5px;border-radius:50%;background:var(--dimmer)}
+.live.ok i{background:var(--up);box-shadow:0 0 6px rgba(47,226,155,.8)}
+.live.warn i{background:var(--amber)}
+
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:1px}
+.seg button{padding:0 5px;color:var(--dimmer);font-size:9.5px;line-height:13px}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button:hover{color:var(--quiet)}
+.seg button.on{color:var(--ink);background:var(--signal)}
+select{
+  font:inherit;font-size:9.5px;letter-spacing:inherit;color:var(--quiet);background:var(--ink);
+  border:1px solid var(--rule);border-radius:1px;padding:0 2px;height:15px;line-height:13px;
+}
+
+/* ---------- main layout: [AGGR|SCAN] / [FUND|OI] + DES ---------- */
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1px;background:var(--rule);min-height:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--rule);min-height:0}
+
+.panel{background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0}
+.phead{
+  display:flex;align-items:center;gap:7px;padding:0 7px;height:20px;flex:none;
+  border-bottom:1px solid var(--rule);background:var(--head);white-space:nowrap;overflow:hidden;
+}
+.tag{font-size:9px;font-weight:600;letter-spacing:.03em;color:var(--ink);background:var(--amber);padding:0 4px;line-height:12px}
+.ptitle{color:var(--text);font-size:10.5px}
+.pnote{color:var(--dimmer);font-size:9.5px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.age{color:var(--dimmer);font-size:9px;font-variant-numeric:tabular-nums;min-width:18px;text-align:right}
+.pbody{overflow:hidden;min-height:0;flex:1}
+
+/* ---------- tables: fixed 16px rows so the fit math in app.js holds ---------- */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{
+  height:18px;padding:0 6px;font-weight:400;font-size:9px;color:var(--dimmer);text-align:right;
+  border-bottom:1px solid var(--rule);letter-spacing:0;
+}
+td{height:16px;padding:0 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule-soft)}
+table:not(.nonum) th:first-child,table:not(.nonum) td:first-child{text-align:left;width:16px;color:#3E4751;padding-right:0;font-size:9.5px}
+td.coin,th.coin{text-align:left}
+td.coin{color:var(--text);max-width:110px;overflow:hidden;text-overflow:ellipsis}
+td.coin small{color:var(--dimmer);font-size:9px;margin-left:4px}
+tr.row{cursor:pointer}
+tr.row:hover{background:#111A24}
+tr.row.sel{background:rgba(92,198,255,.11);box-shadow:inset 2px 0 0 var(--signal)}
+tr.row.sel td.coin{color:var(--signal)}
+tr.sect td{
+  height:17px;text-align:left;color:var(--dim);font-size:9px;padding:0 6px;
+  border-bottom:1px solid var(--rule);background:#0E1114;letter-spacing:.02em;
+}
+tr.sect td b{color:var(--amber);font-weight:500}
+.up{color:var(--up)} .down{color:var(--down)} .dim{color:var(--dim)} .dimmer{color:var(--dimmer)}
+.bidc{color:var(--signal)} .askc{color:var(--amber)}
+
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);height:100%;align-items:start}
+.split table+table{border-left:1px solid var(--rule)}
+.split th.coin{color:var(--amber)}
+
+.bar{display:inline-block;position:relative;width:40px;height:5px;vertical-align:middle;margin-left:6px;background:var(--rule-soft)}
+.bar::before{content:"";position:absolute;left:50%;top:-1px;bottom:-1px;width:1px;background:var(--rule)}
+.bar i{position:absolute;top:0;bottom:0}
+.bar i.up{background:var(--up);left:50%}
+.bar i.down{background:var(--down);right:50%}
+.read{font-size:9px;letter-spacing:.01em}
+svg.spark{vertical-align:middle;display:inline-block}
+.empty{padding:14px 10px;color:var(--dimmer);font-size:10px}
+
+/* ---------- detail ---------- */
+.detail .pbody{display:flex;flex-direction:column}
+.dhead{display:flex;align-items:baseline;gap:8px;padding:6px 10px 5px;border-bottom:1px solid var(--rule);flex:none;white-space:nowrap;overflow:hidden}
+.dhead h2{margin:0;font-weight:500;font-size:17px;letter-spacing:-.05em;line-height:20px}
+.dhead .mk{font-size:9px;color:var(--dimmer);border:1px solid var(--rule);padding:0 4px;line-height:12px}
+.dhead .name{color:var(--dim);font-size:10px;overflow:hidden;text-overflow:ellipsis}
+.dhead .px{font-size:19px;font-weight:500;letter-spacing:-.06em;line-height:20px;font-variant-numeric:tabular-nums}
+.dhead .chg{font-size:11px}
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule-soft);
+  border-bottom:1px solid var(--rule);flex:none;
+}
+.stat{background:var(--panel);display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 8px;line-height:16px;min-width:0}
+.stat > span{font-size:9px;color:var(--dimmer);white-space:nowrap}
+.stat b{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chartbar{display:flex;align-items:center;gap:12px;padding:0 10px;height:18px;border-bottom:1px solid var(--rule-soft);flex:none;font-size:9.5px;color:var(--dim)}
+.legend{display:flex;gap:10px}
+.legend i{display:inline-block;width:9px;height:2px;vertical-align:middle;margin-right:4px}
+.chartwrap{position:relative;flex:1;min-height:0}
+.chartwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.chartmsg{position:absolute;right:78px;top:4px;white-space:nowrap;max-width:calc(100% - 90px);overflow:hidden;text-overflow:ellipsis;color:var(--dimmer);font-size:9px;pointer-events:none}
+
+/* ---------- footer ---------- */
+.foot{
+  display:flex;gap:16px;align-items:center;padding:0 10px;border-top:1px solid var(--rule);
+  background:var(--panel);font-size:9.5px;color:var(--dimmer);white-space:nowrap;overflow:hidden;
+}
+.foot b{color:var(--dim);font-weight:400}
+
+/* Narrow screens: chart drops below the four panels; still no inner scrolling. */
+@media (max-width:1150px){
+  .fkeys{display:none}
+  .main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)}
+}
+
+/* ---------- expand: click a header to blow a panel up, Esc to return ---------- */
+.phead{cursor:pointer}
+.phead:hover{background:#151A1F}
+.xbtn{color:var(--dimmer);font-size:11px;line-height:1;padding:0 1px}
+.phead:hover .xbtn{color:var(--signal)}
+.panel.exp .phead{background:#0F1E2C}
+.panel.exp .tag{background:var(--signal)}
+.fkeys [data-k]{cursor:pointer}
+.fkeys [data-k]:hover,.fkeys [data-k].on{color:var(--quiet)}
+.fkeys [data-k].on b{color:var(--signal)}
+.main[data-exp]:not([data-exp="des"]){grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}
+.main[data-exp]:not([data-exp="des"]) .grid{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.main[data-exp] .grid > .panel:not(.exp){display:none}
+.main[data-exp="des"]{grid-template-columns:minmax(0,1fr)}
+.main[data-exp="des"] .grid{display:none}
+td.cur{background:rgba(166,201,242,.05)}
+td.name{max-width:150px;overflow:hidden;text-overflow:ellipsis;font-size:10px}
+.panel.exp .split{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media (max-width:1150px){
+  .main[data-exp]:not([data-exp="des"]){grid-template-columns:1fr;grid-template-rows:minmax(0,1.6fr) minmax(0,1fr)}
+}
+
+/* ---------- coin chart full screen ---------- */
+body[data-full] .app{grid-template-rows:minmax(0,1fr)}
+body[data-full] .topbar,body[data-full] .foot{display:none}
+
+/* ---------- livelier colour: tints and tick flashes ---------- */
+tr.sect td{background:linear-gradient(90deg,rgba(255,180,63,.07),transparent 60%)}
+.tag{box-shadow:0 0 8px rgba(255,180,63,.25)}
+.brand b{text-shadow:0 0 10px rgba(255,180,63,.35)}
+.dhead .px{text-shadow:0 0 14px rgba(92,198,255,.18)}
+td.up,td.down{text-shadow:0 0 8px currentColor;text-shadow:0 0 8px color-mix(in srgb,currentColor 35%,transparent)}
+.bar i.up{box-shadow:0 0 6px rgba(47,226,155,.5)}
+.bar i.down{box-shadow:0 0 6px rgba(255,92,121,.5)}
+.seg button.on{box-shadow:0 0 8px rgba(92,198,255,.35)}
+@keyframes tickUp{from{background:rgba(47,226,155,.28)}to{background:transparent}}
+@keyframes tickDown{from{background:rgba(255,92,121,.28)}to{background:transparent}}
+@keyframes pxUp{from{color:var(--up);text-shadow:0 0 16px rgba(47,226,155,.8)}}
+@keyframes pxDown{from{color:var(--down);text-shadow:0 0 16px rgba(255,92,121,.8)}}
+tr.row.tick-up{animation:tickUp 1.1s ease-out}
+tr.row.tick-down{animation:tickDown 1.1s ease-out}
+.dhead .px.tick-up{animation:pxUp .9s ease-out}
+.dhead .px.tick-down{animation:pxDown .9s ease-out}
+@media (prefers-reduced-motion:reduce){tr.row.tick-up,tr.row.tick-down,.dhead .px.tick-up,.dhead .px.tick-down{animation:none}}
+
+/* ---------- full screen panel + command line ---------- */
+.panel.full{position:fixed;inset:0;z-index:50;width:100vw;height:100vh}
+.panel.full .phead{height:24px}
+.cmd{font-size:10.5px;color:var(--dimmer);min-width:220px;white-space:nowrap;overflow:hidden;padding:0 8px;height:16px;line-height:16px;border-left:1px solid var(--rule)}
+.cmd b{color:var(--amber);font-weight:500;margin-right:2px}
+.cmd span{color:#3E4954}
+.cmd.typing{color:var(--text);background:rgba(255,180,63,.06)}
+.cmd i{font-style:normal;color:var(--amber);animation:blink 1s steps(1,end) infinite}
+.cmd.ok{animation:cmdOk .6s ease-out}
+.cmd.bad{animation:cmdBad .6s ease-out}
+@keyframes cmdOk{from{background:rgba(47,226,155,.25)}}
+@keyframes cmdBad{from{background:rgba(255,92,121,.25)}}
+.cmd em{font-style:normal;color:var(--text)}
+.cmd.bad em{color:var(--down)}
+.cmd.ok em{color:var(--up)}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShitBerg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230B0D10'/><rect x='3' y='4' width='3' height='8' fill='%23D3B283'/><rect x='8' y='7' width='3' height='5' fill='%23A6C9F2'/></svg>">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><b>SHIT</b>BERG<span class="cursor">▮</span></div>
+    <div class="fkeys">
+      <span data-k="aggr"><b>AGGR</b>aggression</span><span data-k="scan"><b>SCAN</b>shitcoins</span><span data-k="fund"><b>FUND</b>funding/basis</span><span data-k="oi"><b>OI</b>open interest</span><span data-k="des"><b>DES</b>book</span>
+    </div>
+    <div class="cmd" id="cmd"></div>
+    <div class="spacer"></div>
+    <div class="ctl">MARKET <div class="seg" id="marketSeg"><button data-v="perp">PERP</button><button data-v="spot">SPOT</button></div></div>
+    <div class="ctl">MIN 24H VOL
+      <select id="minVol">
+        <option value="1000000">$1M</option>
+        <option value="5000000">$5M</option>
+        <option value="20000000">$20M</option>
+        <option value="100000000">$100M</option>
+      </select>
+    </div>
+    <div class="live" id="live"><i></i><span>connecting</span></div>
+    <div class="clock" id="clock">--:--:-- UTC</div>
+  </header>
+
+  <main class="main">
+    <section class="grid">
+      <!-- AGGR -->
+      <article class="panel" id="p-aggr">
+        <div class="phead">
+          <span class="tag">AGGR</span><span class="ptitle">Aggression</span>
+          <span class="pnote" id="aggrNote"></span>
+          <span class="spacer"></span>
+          <div class="seg" id="aggrWin"><button data-v="15m">15M</button><button data-v="1h">1H</button><button data-v="4h">4H</button><button data-v="24h">24H</button><button data-v="7d">1W</button><button data-v="30d">1M</button></div>
+          <span class="age" data-age="aggr"></span>
+        </div>
+        <div class="pbody" id="aggrBody"><div class="empty">loading taker flow…</div></div>
+      </article>
+
+      <!-- SCAN -->
+      <article class="panel" id="p-scan">
+        <div class="phead">
+          <span class="tag">SCAN</span><span class="ptitle">Shitcoins</span>
+          <span class="pnote" id="scanNote"></span>
+          <span class="spacer"></span>
+          <select id="scanPeriod"><option value="7d">WEEKLY</option><option value="30d">MONTHLY</option></select>
+          <span class="age" data-age="scan"></span>
+        </div>
+        <div class="pbody" id="scanBody"><div class="empty">loading market caps…</div></div>
+      </article>
+
+      <!-- FUND -->
+      <article class="panel" id="p-fund">
+        <div class="phead">
+          <span class="tag">FUND</span><span class="ptitle">Funding &amp; Basis</span>
+          <span class="pnote">perps · funding | basis</span>
+          <span class="spacer"></span>
+          <span class="age" data-age="fund"></span>
+        </div>
+        <div class="pbody" id="fundBody"><div class="empty">loading funding…</div></div>
+      </article>
+
+      <!-- OI -->
+      <article class="panel" id="p-oi">
+        <div class="phead">
+          <span class="tag">OI</span><span class="ptitle">OI Movers</span>
+          <span class="pnote">perps</span>
+          <span class="spacer"></span>
+          <div class="seg" id="oiWin"><button data-v="1h">1H</button><button data-v="4h">4H</button><button data-v="24h">24H</button></div>
+          <span class="age" data-age="oi"></span>
+        </div>
+        <div class="pbody" id="oiBody"><div class="empty">loading open interest…</div></div>
+      </article>
+    </section>
+
+    <!-- DETAIL -->
+    <article class="panel detail" id="p-detail">
+      <div class="phead">
+        <span class="tag">DES</span><span class="ptitle">Book &amp; Tape</span>
+        <span class="pnote">bid · ask · imbalance · spread</span>
+        <span class="spacer"></span>
+        <div class="seg" id="spanSeg"><button data-v="60">1M</button><button data-v="300">5M</button><button data-v="900">15M</button><button data-v="3600">1H</button></div>
+      </div>
+      <div class="pbody">
+        <div class="dhead">
+          <h2 id="dSym">—</h2><span class="mk" id="dMk">PERP</span><span class="name" id="dName"></span>
+          <span class="spacer"></span>
+          <span class="px" id="dPx">—</span><span class="chg" id="dChg"></span>
+        </div>
+        <div class="stats" id="dStats"></div>
+        <div class="chartbar">
+          <div class="legend">
+            <span><i style="background:var(--signal)"></i>BID</span>
+            <span><i style="background:var(--amber)"></i>ASK</span>
+            <span><i style="background:#56616C"></i>TRADES</span>
+            <span><i style="background:linear-gradient(90deg,var(--up) 50%,var(--down) 50%)"></i>IMBALANCE</span>
+            <span><i style="background:var(--quiet)"></i>SPREAD bps</span>
+          </div>
+          <span class="spacer" style="flex:1"></span>
+          <span id="wsState" class="dimmer">—</span>
+        </div>
+        <div class="chartwrap"><canvas id="chart"></canvas><div class="chartmsg" id="chartMsg"></div></div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="foot" id="foot">
+    <span>source <b>Binance</b> spot + USDT-M · mcap <b>CoinGecko</b></span>
+    <span id="footStatus"></span>
+  </footer>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
